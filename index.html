@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Hudingyuan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           CSS VARIABLES & DESIGN SYSTEM
+           ============================================ */
+        :root {
+            --color-bg: #050505;
+            --color-bg-secondary: #0a0a0f;
+            --color-text: #f0f0f0;
+            --color-text-muted: #888888;
+            --color-accent: #00f3ff;
+            --color-accent-dim: rgba(0, 243, 255, 0.1);
+            --color-accent-glow: rgba(0, 243, 255, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           NOISE TEXTURE OVERLAY
+           ============================================ */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% 120%, rgba(0, 243, 255, 0.03) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 30% at 80% 20%, rgba(255, 0, 102, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Glass Ring */
+        .glass-ring {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 0 60px rgba(255, 255, 255, 0.02);
+            position: relative;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .glass-ring::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 50%;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.05) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .glass-ring-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            height: 50%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.1) 0%, transparent 70%);
+        }
+
+        /* Name */
+        .glitch-name {
+            font-size: clamp(2.5rem, 10vw, 6rem);
+            font-weight: 700;
+            color: var(--color-text);
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .glitch-name::before,
+        .glitch-name::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .glitch-name::before {
+            color: var(--color-accent);
+            animation: glitchLeft 0.3s 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .glitch-name::after {
+            color: #ff0066;
+            animation: glitchRight 0.3s 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes glitchLeft {
+            0% { opacity: 0; transform: translateX(-5px); }
+            20% { opacity: 0.8; transform: translateX(5px); }
+            40%, 100% { opacity: 0; transform: translateX(0); }
+        }
+
+        @keyframes glitchRight {
+            0% { opacity: 0; transform: translateX(5px); }
+            20% { opacity: 0.8; transform: translateX(-5px); }
+            40%, 100% { opacity: 0; transform: translateX(0); }
+        }
+
+        /* Typewriter */
+        .typewriter {
+            font-size: clamp(0.8rem, 1.5vw, 1rem);
+            color: var(--color-text-muted);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-top: 1.5rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .typewriter .cursor {
+            color: var(--color-accent);
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ============================================
+           WORKS SECTION
+           ============================================ */
+        .works-section {
+            min-height: 100vh;
+            padding: 6rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 300;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--color-text);
+            margin-bottom: 4rem;
+            opacity: 0;
+        }
+
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            max-width: 1400px;
+            width: 100%;
+            justify-items: center;
+        }
+
+        /* Glassmorphism Cards */
+        .work-card {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            opacity: 0;
+            transform: translateY(80px);
+        }
+
+        .work-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 1px;
+            background: linear-gradient(135deg, transparent 0%, var(--color-accent-dim) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .work-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 30px var(--color-accent-dim);
+        }
+
+        .work-card:hover::before {
+            opacity: 1;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-glow) 50%, var(--color-accent) 100%);
+        }
+
+        /* Card Image Placeholder */
+        .card-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #0a0a0f 0%, #151520 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.5) 100%);
+        }
+
+        .card-image-placeholder {
+            font-size: 3rem;
+            color: var(--color-text-muted);
+            opacity: 0.3;
+        }
+
+        /* Card Content */
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--color-text);
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-description {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            opacity: 0;
+        }
+
+        .footer span {
+            color: var(--color-accent);
+        }
+
+        /* ============================================
+           GAME EMBED SECTION
+           ============================================ */
+        .game-section {
+            min-height: 100vh;
+            padding: 6rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.05) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+        }
+
+        .game-container:hover {
+            transform: scale(1.02);
+            box-shadow: 
+                0 0 40px rgba(0, 0, 0, 0.6),
+                0 0 60px var(--color-accent-dim);
+        }
+
+        .game-container:hover::before {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-glow) 50%, var(--color-accent) 100%);
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            display: block;
+        }
+
+        /* Click-to-Play Overlay */
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            z-index: 10;
+        }
+
+        .game-overlay:hover {
+            background: rgba(5, 5, 5, 0.75);
+        }
+
+        .game-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .play-icon {
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--color-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: var(--transition-smooth);
+            box-shadow: 0 0 30px var(--color-accent-dim);
+        }
+
+        .game-overlay:hover .play-icon {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px var(--color-accent-glow);
+        }
+
+        .play-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--color-accent);
+            margin-left: 4px;
+        }
+
+        .play-text {
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--color-text);
+        }
+
+        .play-subtext {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            margin-top: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-iframe {
+                height: 400px;
+            }
+            
+            .game-container {
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Noise Overlay -->
+    <div class="noise-overlay"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="glass-ring">
+            <div class="glass-ring-inner"></div>
+        </div>
+        
+        <h1 class="glitch-name" data-text="Hudingyuan">Hudingyuan</h1>
+        
+        <p class="typewriter">
+            <span id="typewriter-text"></span>
+            <span class="cursor">|</span>
+        </p>
+    </section>
+
+    <!-- Works Section -->
+    <section class="works-section">
+        <h2 class="section-title">Selected Works</h2>
+        
+        <div class="works-grid">
+            <!-- Card 1 -->
+            <article class="work-card">
+                <div class="card-image">
+                    <!-- 
+                    ============================================
+                    替换图片指引 (IMAGE REPLACEMENT GUIDE):
+                    删除下面的 <div> 占位符，并在 <div class="card-image"> 内插入你的图片:
+                    <img src="your-image.jpg" alt="Project Name" style="width:100%;height:100%;object-fit:cover;">
+                    ============================================
+                    -->
+                    <div class="card-image-placeholder">🎮</div>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">Project Alpha</h3>
+                    <p class="card-description">A cyberpunk action game built with Unity. Experience neon-lit streets and intense combat.</p>
+                </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="work-card">
+                <div class="card-image">
+                    <div class="card-image-placeholder">🌌</div>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">Stellar Drift</h3>
+                    <p class="card-description">Procedural space exploration game with generative galaxies and immersive soundscape.</p>
+                </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="work-card">
+                <div class="card-image">
+                    <div class="card-image-placeholder">🎭</div>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">Digital Masks</h3>
+                    <p class="card-description">Interactive art installation exploring identity in the digital age through WebGL.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Game Embed Section -->
+    <section class="game-section">
+        <h2 class="section-title">Play Demo</h2>
+        
+        <div class="game-container">
+            <!-- 
+            ============================================
+            ITCH.IO EMBED 设置指引:
+            
+            1. 打开你的 Itch.io 游戏页面
+            2. 点击 "Edit" → "Embed"
+            3. 复制 Embed 代码，格式如下:
+               <iframe src="https://itch.io/embed/你的游戏ID?link_color=ff0066" 
+                       width="208" height="160" frameborder="0">
+               </iframe>
+            
+            4. 将下面的 src 属性替换为你的 Embed URL:
+               例: src="https://itch.io/embed/123456789"
+               
+            5. 删除这行注释
+            ============================================
+            -->
+            <iframe 
+                id="game-iframe"
+                class="game-iframe"
+                src="" 
+                allow="autoplay; fullscreen; gyroscope" 
+                sandbox="allow-modals allow-forms allow-scripts allow-same-origin allow-popups"
+            ></iframe>
+            
+            <!-- Click-to-Play Overlay -->
+            <div class="game-overlay" id="game-overlay">
+                <div class="play-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </div>
+                <p class="play-text">Click to Play</p>
+                <p class="play-subtext">Game will start loading</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 <span>Hudingyuan</span> — All Rights Reserved</p>
+    </footer>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <script>
+        // ============================================
+        // TYPEWRITER EFFECT
+        // ============================================
+        const typewriterText = 'Technical Artist & Indie Developer';
+        const typewriterEl = document.getElementById('typewriter-text');
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < typewriterText.length) {
+                typewriterEl.textContent += typewriterText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 80);
+            }
+        }
+
+        // ============================================
+        // GSAP LOADING ANIMATIONS (Stagger)
+        // ============================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        const heroTimeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        // Stagger fade-in from 50px below (total 1.5s)
+        heroTimeline
+            .to('.glass-ring', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                delay: 0.2
+            })
+            .to('.glitch-name', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8
+            }, '-=0.5')
+            .to('.typewriter', {
+                opacity: 1,
+                y: 0,
+                duration: 0.6
+            }, '-=0.3')
+            .call(typeWriter);
+
+        // ============================================
+        // SCROLLTRIGGER FOR WORKS CARDS
+        // ============================================
+        // Cards fade-in & slide-up when scrolling into view
+        gsap.to('.work-card', {
+            scrollTrigger: {
+                trigger: '.works-section',
+                start: 'top 70%', // Start when top of section is 70% down viewport
+                toggleActions: 'play none none reverse'
+            },
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.2, // Each card appears 0.2s after previous
+            ease: 'power2.out'
+        });
+
+        // Section title animation
+        gsap.to('.section-title', {
+            scrollTrigger: {
+                trigger: '.works-section',
+                start: 'top 80%'
+            },
+            opacity: 1,
+            duration: 1,
+            ease: 'power2.out'
+        });
+
+        // Footer animation
+        gsap.to('.footer', {
+            scrollTrigger: {
+                trigger: '.footer',
+                start: 'top 90%'
+            },
+            opacity: 1,
+            duration: 1,
+            ease: 'power2.out'
+        });
+
+        // ============================================
+        // GAME EMBED - CLICK TO PLAY
+        // ============================================
+        const gameIframe = document.getElementById('game-iframe');
+        const gameOverlay = document.getElementById('game-overlay');
+        
+        // ⚠️ 在这里填写你的 Itch.io Embed URL
+        // 例如: 'https://itch.io/embed/123456789'
+        const itchEmbedUrl = 'YOUR_ITCHIO_EMBED_URL_HERE';
+        
+        gameOverlay.addEventListener('click', function() {
+            // 设置 iframe src 触发加载
+            gameIframe.src = itchEmbedUrl;
+            
+            // 隐藏遮罩层
+            this.classList.add('hidden');
+        });
+
+        // Section title animation for game section
+        gsap.to('.game-section .section-title', {
+            scrollTrigger: {
+                trigger: '.game-section',
+                start: 'top 80%'
+            },
+            opacity: 1,
+            duration: 1,
+            ease: 'power2.out'
+        });
+    </script>
+</body>
+</html>
